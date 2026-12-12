@@ -1,0 +1,84 @@
+name: Release ByteDiet
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
+          - platform: ubuntu-22.04
+            target: ""
+            args: ""
+          - platform: windows-latest
+            target: ""
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies (Tauri v2)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build and release ByteDiet
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "ByteDiet v__VERSION__"
+          releaseBody: |
+            ## 🥗 ByteDiet v__VERSION__
+
+            Smart Media Auditor & Safe Compression Desktop App for Windows, macOS, and Linux.
+
+            ### 📦 External Prerequisites
+            ByteDiet automatically detects system **FFmpeg** and **ImageMagick** installations:
+            - **Windows:** `winget install Gyan.FFmpeg && winget install ImageMagick.ImageMagick`
+            - **macOS:** `brew install ffmpeg imagemagick`
+            - **Linux (Ubuntu/Debian):** `sudo apt install ffmpeg imagemagick`
+
+            > **Unsigned Binary Note:** On Windows SmartScreen click *More info → Run anyway*. On macOS run `xattr -cr /Applications/ByteDiet.app` or allow via *System Settings → Privacy & Security*.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

@@ -1,0 +1,224 @@
+/* ==========================================================================
+   ByteDiet Design Tokens — Light, Dark & System Theme
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-app: #f4f5f7;
+  --bg-canvas: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eceef2;
+  --bg-subtle-2: #e2e5ec;
+  --bg-hover: rgba(15, 23, 42, 0.045);
+  --bg-selected: rgba(37, 99, 235, 0.07);
+  --bg-active-row: rgba(37, 99, 235, 0.12);
+
+  /* Borders */
+  --border: #e3e6ec;
+  --border-strong: #cdd3de;
+
+  /* Text */
+  --text: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+
+  /* Brand / Accent */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-border: rgba(37, 99, 235, 0.28);
+
+  /* Semantic */
+  --ok-bg: rgba(16, 185, 129, 0.11);
+  --ok-border: rgba(16, 185, 129, 0.32);
+  --ok-text: #047857;
+  --ok-dot: #10b981;
+
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.36);
+  --warn-text: #b45309;
+  --warn-dot: #f59e0b;
+
+  --err-bg: rgba(239, 68, 68, 0.1);
+  --err-border: rgba(239, 68, 68, 0.32);
+  --err-text: #b91c1c;
+  --err-dot: #ef4444;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-drawer: -8px 0 28px rgba(15, 23, 42, 0.08);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI",
+    Inter, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+
+  /* Radii & Layout */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --sidebar-width: 224px;
+  --toolbar-height: 52px;
+  --statusbar-height: 28px;
+  --drawer-width: 390px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg-app: #111215;
+    --bg-canvas: #16181d;
+    --bg-elevated: #1c1f26;
+    --bg-subtle: #232730;
+    --bg-subtle-2: #2c313d;
+    --bg-hover: rgba(255, 255, 255, 0.045);
+    --bg-selected: rgba(59, 130, 246, 0.1);
+    --bg-active-row: rgba(59, 130, 246, 0.17);
+
+    --border: #262a33;
+    --border-strong: #373d4c;
+
+    --text: #f3f4f6;
+    --text-secondary: #b6beca;
+    --text-muted: #808999;
+
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-fg: #ffffff;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --accent-border: rgba(59, 130, 246, 0.35);
+
+    --ok-bg: rgba(16, 185, 129, 0.14);
+    --ok-border: rgba(16, 185, 129, 0.35);
+    --ok-text: #34d399;
+    --ok-dot: #10b981;
+
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-border: rgba(245, 158, 11, 0.38);
+    --warn-text: #fbbf24;
+    --warn-dot: #f59e0b;
+
+    --err-bg: rgba(239, 68, 68, 0.14);
+    --err-border: rgba(239, 68, 68, 0.38);
+    --err-text: #f87171;
+    --err-dot: #ef4444;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.42);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #111215;
+  --bg-canvas: #16181d;
+  --bg-elevated: #1c1f26;
+  --bg-subtle: #232730;
+  --bg-subtle-2: #2c313d;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --bg-selected: rgba(59, 130, 246, 0.1);
+  --bg-active-row: rgba(59, 130, 246, 0.17);
+
+  --border: #262a33;
+  --border-strong: #373d4c;
+
+  --text: #f3f4f6;
+  --text-secondary: #b6beca;
+  --text-muted: #808999;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-border: rgba(59, 130, 246, 0.35);
+
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --ok-border: rgba(16, 185, 129, 0.35);
+  --ok-text: #34d399;
+  --ok-dot: #10b981;
+
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(245, 158, 11, 0.38);
+  --warn-text: #fbbf24;
+  --warn-dot: #f59e0b;
+
+  --err-bg: rgba(239, 68, 68, 0.14);
+  --err-border: rgba(239, 68, 68, 0.38);
+  --err-text: #f87171;
+  --err-dot: #ef4444;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  background: var(--bg-app);
+  color: var(--text);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.selectable,
+input,
+textarea,
+code,
+.mono {
+  user-select: text;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* İnce masaüstü kaydırma çubukları */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
