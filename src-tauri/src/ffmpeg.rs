@@ -64,6 +64,8 @@ pub struct HeicSupportInfo {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FfmpegStatusReport {
+    /// Çalışan işletim sistemi: "windows", "macos" veya "linux"
+    pub platform: String,
     pub ffmpeg: BinaryStatus,
     pub ffprobe: BinaryStatus,
     pub magick: BinaryStatus,
@@ -277,13 +279,15 @@ fn locate_binary(
     }
 }
 
-/// FFmpeg içindeki donanım hızlandırıcıları (NVENC, QSV, AMF) 1 karelik test ile doğrular.
+/// FFmpeg içindeki donanım hızlandırıcıları (NVENC, Apple VideoToolbox, QSV, AMF) 1 karelik test ile doğrular.
 /// `ffmpeg_path` ödünç alınır (`&str`), yeni sahiplik gerekmez.
 fn detect_hardware_accelerators(ffmpeg_path: &str) -> Vec<HardwareAccelerator> {
     let targets = [
         ("h264_nvenc", "H.264 (AVC)", "NVIDIA NVENC"),
         ("hevc_nvenc", "HEVC (H.265)", "NVIDIA NVENC"),
         ("av1_nvenc", "AV1", "NVIDIA NVENC"),
+        ("h264_videotoolbox", "H.264 (AVC)", "Apple VideoToolbox"),
+        ("hevc_videotoolbox", "HEVC (H.265)", "Apple VideoToolbox"),
         ("h264_qsv", "H.264 (AVC)", "Intel Quick Sync (QSV)"),
         ("hevc_qsv", "HEVC (H.265)", "Intel Quick Sync (QSV)"),
         ("av1_qsv", "AV1", "Intel Quick Sync (QSV)"),
@@ -347,14 +351,22 @@ fn detect_hardware_accelerators(ffmpeg_path: &str) -> Vec<HardwareAccelerator> {
 
 /// ImageMagick'in .heic / .heif dosyalarını çözme ve yazma yeteneğini önceden kontrol eder.
 fn inspect_heic_support(magick_path: Option<&str>) -> HeicSupportInfo {
+    let (magick_bin_name, install_cmd) = if cfg!(windows) {
+        ("magick.exe", "winget install ImageMagick.ImageMagick")
+    } else if cfg!(target_os = "macos") {
+        ("magick", "brew install imagemagick")
+    } else {
+        ("magick", "sudo apt install imagemagick")
+    };
+
     let Some(path) = magick_path else {
         return HeicSupportInfo {
             can_decode: false,
             can_encode: false,
             has_warning: true,
             title: "Fotoğraf Motoru (ImageMagick) Bulunamadı".to_string(),
-            reason: "Fotoğraf analizi ve dönüştürmesi (özellikle karolu .heic/.heif ve WebP) için ImageMagick (magick.exe) gereklidir.".to_string(),
-            solution: "winget install ImageMagick.ImageMagick komutuyla kurabilir veya ayarlardan magick.exe yolunu tanımlayabilirsiniz.".to_string(),
+            reason: format!("Fotoğraf analizi ve dönüştürmesi (özellikle karolu .heic/.heif ve WebP) için ImageMagick ({magick_bin_name}) gereklidir."),
+            solution: format!("{install_cmd} komutuyla kurabilir veya ayarlardan {magick_bin_name} yolunu tanımlayabilirsiniz."),
         };
     };
 
@@ -392,7 +404,7 @@ fn inspect_heic_support(magick_path: Option<&str>) -> HeicSupportInfo {
             has_warning: true,
             title: "HEIC / HEIF Okuma Desteği Eksik (ImageMagick)".to_string(),
             reason: "Kurulu ImageMagick derlemesinde libheif (HEIC/HEIF) desteği bulunmuyor.".to_string(),
-            solution: "ImageMagick'in güncel resmi Windows sürümünü (Q16-HDRI) kurun: winget install ImageMagick.ImageMagick".to_string(),
+            solution: format!("ImageMagick'in güncel sürümünü kurun: {install_cmd}"),
         }
     } else if !can_encode {
         HeicSupportInfo {
@@ -400,7 +412,7 @@ fn inspect_heic_support(magick_path: Option<&str>) -> HeicSupportInfo {
             can_encode: false,
             has_warning: true,
             title: "HEIC / HEIF Durumu: Okuma Hazır, HEIC Çıktı Kapalı".to_string(),
-            reason: "ImageMagick (libheif) kurulumunuz karolu .heic/.heif fotoğrafları tam çözünürlükte sorunsuz okuyup WebP, AVIF veya JPG'e çevirebilir; ancak yeni .heic dosya yazma (r--) bu Windows derlemesinde kapalıdır.".to_string(),
+            reason: "ImageMagick (libheif) kurulumunuz karolu .heic/.heif fotoğrafları tam çözünürlükte sorunsuz okuyup WebP, AVIF veya JPG'e çevirebilir; ancak yeni .heic dosya yazma (r--) bu derlemede kapalıdır.".to_string(),
             solution: "HEIC/HEIF fotoğraflar için hedef format olarak WebP, AVIF veya JPG seçin. Dönüştürülemeyen dosyalar olursa orijinalleri output klasöründe korunur.".to_string(),
         }
     } else {
@@ -463,6 +475,7 @@ pub fn inspect_ffmpeg_environment(app: &AppHandle) -> FfmpegStatusReport {
     });
 
     FfmpegStatusReport {
+        platform: env::consts::OS.to_string(),
         ffmpeg,
         ffprobe,
         magick,
@@ -482,8 +495,8 @@ pub fn resolve_magick_path(app: &AppHandle) -> Result<String, String> {
     let status = locate_binary("magick", config.magick_path.as_deref(), &mut searched);
     status.path.ok_or_else(|| {
         status.error.unwrap_or_else(|| {
-            "ImageMagick (magick.exe) bulunamadı. Lütfen ImageMagick kurun veya ayarlardan yolunu tanımlayın."
-                .to_string()
+            let bin_name = if cfg!(windows) { "magick.exe" } else { "magick" };
+            format!("ImageMagick ({bin_name}) bulunamadı. Lütfen ImageMagick kurun veya ayarlardan yolunu tanımlayın.")
         })
     })
 }

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { MEDIA_EXTENSIONS, state } from "./state";
+import { getCurrentPlatform, MEDIA_EXTENSIONS, state } from "./state";
 import type {
   ConversionQueueSummary,
   FfmpegStatusReport,
@@ -63,10 +63,13 @@ export async function browseBinaryPath(
     ffprobe: "ffprobe Seç (Video Analizi)",
     magick: "magick Seç (ImageMagick Fotoğraf Motoru)",
   };
+  const isWindows = getCurrentPlatform() === "windows";
   const picked = await open({
     multiple: false,
     title: titleMap[target],
-    filters: [{ name: "Çalıştırılabilir Dosya", extensions: ["exe"] }],
+    ...(isWindows
+      ? { filters: [{ name: "Çalıştırılabilir Dosya", extensions: ["exe"] }] }
+      : {}),
   });
   return typeof picked === "string" ? picked : null;
 }

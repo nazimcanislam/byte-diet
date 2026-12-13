@@ -75,7 +75,7 @@ Your memories come first. These guarantees are enforced in code:
 
 ## ✨ Key Features
 
-- ⚡ **GPU Hardware Acceleration:** Auto-detects and verifies `NVENC` (NVIDIA), `QSV` (Intel), and `AMF` (AMD) with a 1-frame sanity test. Pick your preferred GPU or fall back to CPU (`libx264`, `libx265`, `libsvtav1`) automatically.
+- ⚡ **GPU Hardware Acceleration:** Auto-detects and verifies `NVENC` (NVIDIA), `Apple VideoToolbox` (Apple Silicon M1–M4 / macOS), `QSV` (Intel), and `AMF` (AMD) with a 1-frame sanity test. Pick your preferred GPU or fall back to CPU (`libx264`, `libx265`, `libsvtav1`) automatically.
 - 🎛️ **Flexible Codecs & Formats:** Modern codecs (`H.265`, `AV1`, `WebP`, `AVIF`) are optional recommendations — you can also keep `.mp4` (`H.264`) or `.jpg` for maximum compatibility.
 - 📂 **Clean `output/` Structure:** Preserve your exact subfolder hierarchy (`output/Family/2022/...`) or flatten everything into one folder with collision protection. Optionally mirror skipped/unconverted files into `output/` so it becomes a complete drop-in copy of your archive.
 - ⏯️ **Pausable & Cancellable Queue:** Pause, resume, or cancel large batch scans and conversions at any time without freezing the UI.
@@ -91,7 +91,11 @@ Grab the latest installer for **Windows**, **macOS**, or **Linux** from the [**G
 > [!NOTE]
 > **Unsigned Binary Notice:** Because ByteDiet is an independent open-source project without a paid Apple/Microsoft code-signing certificate:
 > - **Windows:** If SmartScreen appears, click **More info → Run anyway**.
-> - **macOS:** If Gatekeeper says the app is from an unidentified developer, run `xattr -cr /Applications/ByteDiet.app` in Terminal or open via **System Settings → Privacy & Security → Open Anyway**.
+> - **macOS (Apple Silicon M1–M4):** Gatekeeper may report *"ByteDiet is damaged and can't be opened"* because downloaded builds carry a quarantine attribute without Apple Developer notarization. After dragging `ByteDiet.app` to `/Applications`, clear the quarantine flag once in Terminal:
+>   ```bash
+>   xattr -cr /Applications/ByteDiet.app
+>   ```
+> - **macOS (Intel):** Allow via **System Settings → Privacy & Security → Open Anyway** or run the same `xattr -cr` command above.
 
 ### 2. Install FFmpeg & ImageMagick
 ByteDiet does not bundle heavy external binaries — it automatically discovers `ffmpeg`, `ffprobe`, and `magick` from your system (or lets you set custom paths in Settings):

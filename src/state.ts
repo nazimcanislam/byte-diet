@@ -1,4 +1,5 @@
 import type {
+  AppPlatform,
   ConversionQueueSummary,
   FfmpegStatusReport,
   FolderScanReport,
@@ -6,6 +7,17 @@ import type {
   QueueProgressEvent,
   TargetOption,
 } from "./types";
+
+export function getCurrentPlatform(): AppPlatform {
+  const reported = state.ffmpegReport?.platform;
+  if (reported === "windows" || reported === "macos" || reported === "linux") {
+    return reported;
+  }
+  const ua = (typeof navigator !== "undefined" ? `${navigator.userAgent} ${navigator.platform}` : "").toLowerCase();
+  if (ua.includes("mac")) return "macos";
+  if (ua.includes("win")) return "windows";
+  return "linux";
+}
 
 export type ActiveView = "folder" | "single" | "queue" | "settings";
 export type RightDrawer = "none" | "inspector" | "options";

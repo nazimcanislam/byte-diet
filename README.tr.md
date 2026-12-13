@@ -75,7 +75,7 @@ Anılarınızı korumak birincil önceliktir ve şu kurallar kod düzeyinde zoru
 
 ## ✨ Öne Çıkan Özellikler
 
-- ⚡ **GPU Donanım Hızlandırma:** `NVENC` (NVIDIA), `QSV` (Intel) ve `AMF` (AMD) kodlayıcılarını 1 karelik testle doğrular. Arayüzden istediğiniz GPU'yu seçebilir veya otomatik CPU (`libx264`, `libx265`, `libsvtav1`) yedeğine geçebilirsiniz.
+- ⚡ **GPU Donanım Hızlandırma:** `NVENC` (NVIDIA), `Apple VideoToolbox` (Apple Silicon M1–M4 / macOS), `QSV` (Intel) ve `AMF` (AMD) kodlayıcılarını 1 karelik testle doğrular. Arayüzden istediğiniz GPU'yu seçebilir veya otomatik CPU (`libx264`, `libx265`, `libsvtav1`) yedeğine geçebilirsiniz.
 - 🎛️ **Esnek Kodek ve Format Seçimi:** Modern kodekler (`H.265`, `AV1`, `WebP`, `AVIF`) zorunlu değil, öneridir — tam uyumluluk için `.mp4` (`H.264`) veya `.jpg` olarak da sıkıştırabilirsiniz.
 - 📂 **Düzenli `output/` Klasör Yapısı:** Alt klasör hiyerarşisini birebir koruyabilir (`output/Aile/2022/...`) veya her şeyi tek klasörde çakışma korumalı toplayabilirsiniz. Dönüştürülmeyen/atlanan dosyaları da `output/` içine kopyalama seçeneğiyle kaynak klasörün eksiksiz bir yansımasını elde edersiniz.
 - ⏯️ **Duraklatılabilir & İptal Edilebilir Kuyruk:** Büyük arşiv taramalarını ve dönüştürme kuyruğunu arayüzü kilitlemeden istediğiniz an duraklatabilir, devam ettirebilir veya iptal edebilirsiniz.
@@ -91,7 +91,11 @@ Anılarınızı korumak birincil önceliktir ve şu kurallar kod düzeyinde zoru
 > [!NOTE]
 > **İmzasız Uygulama Notu:** ByteDiet ücretli bir Apple/Microsoft kod imzalama sertifikası olmayan bağımsız bir açık kaynak projesidir:
 > - **Windows:** SmartScreen uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** seçeneğini kullanın.
-> - **macOS:** Gatekeeper uyarısı alırsanız Terminal'de `xattr -cr /Applications/ByteDiet.app` komutunu çalıştırın veya **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** yolunu izleyin.
+> - **macOS (Apple Silicon M1–M4):** İnternetten indirilen noter onaysız ARM64 uygulamalarına karantina bayrağı eklendiği için Gatekeeper *"ByteDiet hasarlı ve açılamıyor" (damaged)* uyarısı verebilir. `ByteDiet.app` dosyasını `/Applications` klasörüne taşıdıktan sonra Terminal'de tek seferlik şu komutu çalıştırın:
+>   ```bash
+>   xattr -cr /Applications/ByteDiet.app
+>   ```
+> - **macOS (Intel):** **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** yolunu izleyin veya yukarıdaki `xattr -cr` komutunu çalıştırın.
 
 ### 2. FFmpeg ve ImageMagick Kurulumu
 ByteDiet harici araçları içine gömmez; sisteminizdeki `ffmpeg`, `ffprobe` ve `magick` kurulumlarını otomatik bulur (veya Ayarlar'dan özel yol tanımlamanıza izin verir):

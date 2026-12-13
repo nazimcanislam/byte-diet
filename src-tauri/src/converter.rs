@@ -50,7 +50,7 @@ pub struct ConversionQueueRequest {
     pub items: Vec<QueueItemInput>,
     /// "fast_gpu" veya "max_cpu"
     pub profile: String,
-    /// Kullanıcının seçtiği GPU üreticisi ("auto" veya ör. "NVIDIA NVENC", "Intel Quick Sync (QSV)", "AMD AMF")
+    /// Kullanıcının seçtiği GPU üreticisi ("auto" veya ör. "NVIDIA NVENC", "Apple VideoToolbox", "Intel Quick Sync (QSV)", "AMD AMF")
     pub preferred_gpu_vendor: Option<String>,
     /// "keep_originals", "backup_folder" (_yedek) veya "trash" (Çöp Kutusu)
     pub backup_mode: String,
@@ -141,7 +141,7 @@ fn select_video_encoder_args(
         };
 
         let gpu_match = match target_codec {
-            "h264" => ["h264_nvenc", "h264_qsv", "h264_amf"]
+            "h264" => ["h264_nvenc", "h264_videotoolbox", "h264_qsv", "h264_amf"]
                 .iter()
                 .find(|enc| filtered_accels.iter().any(|a| a.encoder == **enc))
                 .copied(),
@@ -149,7 +149,7 @@ fn select_video_encoder_args(
                 .iter()
                 .find(|enc| filtered_accels.iter().any(|a| a.encoder == **enc))
                 .copied(),
-            _ => ["hevc_nvenc", "hevc_qsv", "hevc_amf"]
+            _ => ["hevc_nvenc", "hevc_videotoolbox", "hevc_qsv", "hevc_amf"]
                 .iter()
                 .find(|enc| filtered_accels.iter().any(|a| a.encoder == **enc))
                 .copied(),
@@ -182,6 +182,21 @@ fn select_video_encoder_args(
                     "p5".into(),
                     "-cq".into(),
                     "28".into(),
+                ],
+                // Apple Silicon / macOS donanım kodlayıcısı (-q:v 1..100 ölçeğinde yüksek değer = daha yüksek kalite)
+                "h264_videotoolbox" => vec![
+                    "-c:v".into(),
+                    enc.into(),
+                    "-q:v".into(),
+                    "65".into(),
+                ],
+                "hevc_videotoolbox" => vec![
+                    "-c:v".into(),
+                    enc.into(),
+                    "-q:v".into(),
+                    "62".into(),
+                    "-tag:v".into(),
+                    "hvc1".into(),
                 ],
                 "h264_qsv" | "hevc_qsv" | "av1_qsv" => vec![
                     "-c:v".into(),
@@ -1325,5 +1340,46 @@ mod tests {
         assert!(backup_path.contains("_yedek"));
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_apple_videotoolbox_encoder_selection() {
+        let accels = vec![
+            HardwareAccelerator {
+                encoder: "h264_videotoolbox".to_string(),
+                codec: "H.264 (AVC)".to_string(),
+                vendor: "Apple VideoToolbox".to_string(),
+                verified: true,
+                details: "test".to_string(),
+            },
+            HardwareAccelerator {
+                encoder: "hevc_videotoolbox".to_string(),
+                codec: "HEVC (H.265)".to_string(),
+                vendor: "Apple VideoToolbox".to_string(),
+                verified: true,
+                details: "test".to_string(),
+            },
+        ];
+
+        // HEVC -> hevc_videotoolbox + hvc1 etiketi + -q:v
+        let (hevc_label, hevc_args) =
+            select_video_encoder_args("hevc", "fast_gpu", Some("auto"), &accels);
+        assert_eq!(hevc_label, "hevc_videotoolbox (GPU)");
+        assert!(hevc_args.contains(&"hevc_videotoolbox".to_string()));
+        assert!(hevc_args.contains(&"-q:v".to_string()));
+        assert!(hevc_args.contains(&"hvc1".to_string()));
+
+        // H.264 -> h264_videotoolbox
+        let (h264_label, h264_args) =
+            select_video_encoder_args("h264", "fast_gpu", Some("Apple VideoToolbox"), &accels);
+        assert_eq!(h264_label, "h264_videotoolbox (GPU)");
+        assert!(h264_args.contains(&"h264_videotoolbox".to_string()));
+        assert!(h264_args.contains(&"-q:v".to_string()));
+
+        // AV1 -> Apple M1'de donanım kodlayıcısı olmadığı için otomatik CPU yedeğine geçmeli
+        let (av1_label, av1_args) =
+            select_video_encoder_args("av1", "fast_gpu", Some("auto"), &accels);
+        assert_eq!(av1_label, "libsvtav1 (CPU Yedeği)");
+        assert!(av1_args.contains(&"libsvtav1".to_string()));
     }
 }

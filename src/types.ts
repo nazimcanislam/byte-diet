@@ -23,7 +23,10 @@ export interface HeicSupportInfo {
   solution: string;
 }
 
+export type AppPlatform = "windows" | "macos" | "linux";
+
 export interface FfmpegStatusReport {
+  platform: AppPlatform | string;
   ffmpeg: BinaryStatus;
   ffprobe: BinaryStatus;
   magick: BinaryStatus;

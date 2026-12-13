@@ -1,7 +1,44 @@
 import { escapeHtml } from "../format";
 import { icons } from "../icons";
-import { state } from "../state";
-import type { BinaryStatus } from "../types";
+import { getCurrentPlatform, state } from "../state";
+import type { AppPlatform, BinaryStatus } from "../types";
+
+const OS_TOOL_HINTS: Record<
+  AppPlatform,
+  {
+    installTitle: string;
+    ffmpegInstallCmd: string;
+    magickInstallCmd: string;
+    ffmpegPlaceholder: string;
+    ffprobePlaceholder: string;
+    magickPlaceholder: string;
+  }
+> = {
+  windows: {
+    installTitle: "Hızlı Kurulum Komutları (Windows)",
+    ffmpegInstallCmd: "winget install Gyan.FFmpeg",
+    magickInstallCmd: "winget install ImageMagick.ImageMagick",
+    ffmpegPlaceholder: "Örn: C:\\ffmpeg\\bin\\ffmpeg.exe",
+    ffprobePlaceholder: "Örn: C:\\ffmpeg\\bin\\ffprobe.exe",
+    magickPlaceholder: "Örn: C:\\Program Files\\ImageMagick-7.1.2-Q16-HDRI\\magick.exe",
+  },
+  macos: {
+    installTitle: "Hızlı Kurulum Komutları (macOS — Homebrew)",
+    ffmpegInstallCmd: "brew install ffmpeg",
+    magickInstallCmd: "brew install imagemagick",
+    ffmpegPlaceholder: "Örn: /opt/homebrew/bin/ffmpeg",
+    ffprobePlaceholder: "Örn: /opt/homebrew/bin/ffprobe",
+    magickPlaceholder: "Örn: /opt/homebrew/bin/magick",
+  },
+  linux: {
+    installTitle: "Hızlı Kurulum Komutları (Linux)",
+    ffmpegInstallCmd: "sudo apt install ffmpeg",
+    magickInstallCmd: "sudo apt install imagemagick",
+    ffmpegPlaceholder: "Örn: /usr/bin/ffmpeg",
+    ffprobePlaceholder: "Örn: /usr/bin/ffprobe",
+    magickPlaceholder: "Örn: /usr/bin/magick",
+  },
+};
 
 function renderEngineCard(title: string, subtitle: string, bin?: BinaryStatus): string {
   const found = Boolean(bin?.found);
@@ -26,6 +63,7 @@ export function renderSettingsView(): string {
   const report = state.ffmpegReport;
   const hwList = report?.hardwareAccelerators ?? [];
   const heic = report?.heicSupport;
+  const osHints = OS_TOOL_HINTS[getCurrentPlatform()];
 
   return `
     <header class="topbar">
@@ -89,9 +127,9 @@ export function renderSettingsView(): string {
                 ? `<div class="callout warn">
                     ${icons.alertTriangle(15)}
                     <div class="callout-body">
-                      <div class="callout-title">Hızlı Kurulum Komutları (Windows)</div>
-                      ${!report?.ffmpeg.found || !report?.ffprobe.found ? `<div>Video motoru: <code class="mono selectable">winget install Gyan.FFmpeg</code></div>` : ""}
-                      ${!report?.magick.found ? `<div>Fotoğraf motoru: <code class="mono selectable">winget install ImageMagick.ImageMagick</code></div>` : ""}
+                      <div class="callout-title">${escapeHtml(osHints.installTitle)}</div>
+                      ${!report?.ffmpeg.found || !report?.ffprobe.found ? `<div>Video motoru: <code class="mono selectable">${escapeHtml(osHints.ffmpegInstallCmd)}</code></div>` : ""}
+                      ${!report?.magick.found ? `<div>Fotoğraf motoru: <code class="mono selectable">${escapeHtml(osHints.magickInstallCmd)}</code></div>` : ""}
                     </div>
                   </div>`
                 : ""
@@ -146,7 +184,7 @@ export function renderSettingsView(): string {
             <div class="form-field">
               <label class="form-label" for="input-ffmpeg">FFmpeg Yolu (boş bırakılırsa otomatik aranır)</label>
               <div class="form-row">
-                <input id="input-ffmpeg" class="input mono" type="text" placeholder="Örn: C:\\ffmpeg\\bin\\ffmpeg.exe" value="${escapeHtml(report?.customFfmpegPath ?? "")}" />
+                <input id="input-ffmpeg" class="input mono" type="text" placeholder="${escapeHtml(osHints.ffmpegPlaceholder)}" value="${escapeHtml(report?.customFfmpegPath ?? "")}" />
                 <button id="btn-browse-ffmpeg" class="btn" type="button">Gözat</button>
               </div>
             </div>
@@ -154,7 +192,7 @@ export function renderSettingsView(): string {
             <div class="form-field">
               <label class="form-label" for="input-ffprobe">FFprobe Yolu (boş bırakılırsa FFmpeg klasörü ve PATH taranır)</label>
               <div class="form-row">
-                <input id="input-ffprobe" class="input mono" type="text" placeholder="Örn: C:\\ffmpeg\\bin\\ffprobe.exe" value="${escapeHtml(report?.customFfprobePath ?? "")}" />
+                <input id="input-ffprobe" class="input mono" type="text" placeholder="${escapeHtml(osHints.ffprobePlaceholder)}" value="${escapeHtml(report?.customFfprobePath ?? "")}" />
                 <button id="btn-browse-ffprobe" class="btn" type="button">Gözat</button>
               </div>
             </div>
@@ -162,7 +200,7 @@ export function renderSettingsView(): string {
             <div class="form-field">
               <label class="form-label" for="input-magick">ImageMagick (magick) Yolu (boş bırakılırsa otomatik aranır)</label>
               <div class="form-row">
-                <input id="input-magick" class="input mono" type="text" placeholder="Örn: C:\\Program Files\\ImageMagick-7.1.2-Q16-HDRI\\magick.exe" value="${escapeHtml(report?.customMagickPath ?? "")}" />
+                <input id="input-magick" class="input mono" type="text" placeholder="${escapeHtml(osHints.magickPlaceholder)}" value="${escapeHtml(report?.customMagickPath ?? "")}" />
                 <button id="btn-browse-magick" class="btn" type="button">Gözat</button>
               </div>
             </div>
