@@ -150,6 +150,24 @@ bun run tauri build
 
 ---
 
+## 🚀 Sürüm Yayınlama Kontrol Listesi
+
+Yeni bir sürüm yayınlarken (ör. `v0.1.1`) sürüm numarasını aşağıdaki **4** dosyada güncelleyin:
+
+1. `package.json` (`"version"`)
+2. `src-tauri/tauri.conf.json` (`"version"` — GitHub Actions sürüm iş akışı da bunu okur)
+3. `src-tauri/Cargo.toml` (`version`)
+4. `docs/index.html` (`#header-version` yedek sürüm rozeti)
+
+Ardından commit'leyip etiket oluşturarak `.github/workflows/release.yml` iş akışını tetikleyin:
+```bash
+git commit -am "chore: release vX.Y.Z"
+git tag vX.Y.Z
+git push origin main --tags
+```
+
+---
+
 ## 🤖 Yapay Zeka ile Geliştirildi (Vibe Coded)
 
 ByteDiet açıkça ve şeffaf biçimde **vibe coded** bir projedir!

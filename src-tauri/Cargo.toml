@@ -1,6 +1,6 @@
 [package]
 name = "byte-diet"
-version = "0.1.0"
+version = "0.1.1"
 description = "ByteDiet - Akıllı Medya Denetçisi ve Sıkıştırma Aracı"
 authors = ["ByteDiet"]
 edition = "2021"

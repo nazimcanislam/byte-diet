@@ -150,6 +150,24 @@ bun run tauri build
 
 ---
 
+## 🚀 Release Checklist (Version Bump)
+
+When publishing a new version (e.g., `v0.1.1`), update the version string in all **4** places below:
+
+1. `package.json` (`"version"`)
+2. `src-tauri/tauri.conf.json` (`"version"` — also read by GitHub Actions release workflow)
+3. `src-tauri/Cargo.toml` (`version`)
+4. `docs/index.html` (`#header-version` fallback badge)
+
+Then commit, tag, and push to trigger `.github/workflows/release.yml`:
+```bash
+git commit -am "chore: release vX.Y.Z"
+git tag vX.Y.Z
+git push origin main --tags
+```
+
+---
+
 ## 🤖 Built with AI (Vibe Coded)
 
 ByteDiet is openly and proudly **vibe coded**!
