@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import { t } from "./i18n";
 import { getCurrentPlatform, MEDIA_EXTENSIONS, state } from "./state";
 import type {
   ConversionQueueSummary,
@@ -22,7 +23,7 @@ export async function refreshFfmpegStatus(onUpdate: RenderCallback) {
     }
   } catch (err) {
     state.ffmpegReport = null;
-    state.settingsError = `Araç durumu kontrol edilemedi: ${String(err)}`;
+    state.settingsError = t().errCheckFfmpeg(String(err));
   } finally {
     state.isCheckingFfmpeg = false;
     onUpdate();
@@ -48,7 +49,7 @@ export async function saveBinaryPaths(
       state.compressionProfile = "max_cpu";
     }
   } catch (err) {
-    state.settingsError = `Ayarlar kaydedilemedi: ${String(err)}`;
+    state.settingsError = t().errSaveSettings(String(err));
   } finally {
     state.isCheckingFfmpeg = false;
     onUpdate();
@@ -58,17 +59,18 @@ export async function saveBinaryPaths(
 export async function browseBinaryPath(
   target: "ffmpeg" | "ffprobe" | "magick"
 ): Promise<string | null> {
+  const tr = t();
   const titleMap = {
-    ffmpeg: "ffmpeg Seç (Video Motoru)",
-    ffprobe: "ffprobe Seç (Video Analizi)",
-    magick: "magick Seç (ImageMagick Fotoğraf Motoru)",
+    ffmpeg: tr.dialogPickFfmpeg,
+    ffprobe: tr.dialogPickFfprobe,
+    magick: tr.dialogPickMagick,
   };
   const isWindows = getCurrentPlatform() === "windows";
   const picked = await open({
     multiple: false,
     title: titleMap[target],
     ...(isWindows
-      ? { filters: [{ name: "Çalıştırılabilir Dosya", extensions: ["exe"] }] }
+      ? { filters: [{ name: tr.dialogExecutableFilter, extensions: ["exe"] }] }
       : {}),
   });
   return typeof picked === "string" ? picked : null;
@@ -78,7 +80,7 @@ export async function pickFolderAndScan(onUpdate: RenderCallback) {
   const picked = await open({
     directory: true,
     multiple: false,
-    title: "Taranacak Medya Klasörünü Seç",
+    title: t().dialogPickFolder,
   });
   if (typeof picked === "string") {
     state.activeView = "folder";
@@ -90,7 +92,7 @@ export async function pickFolderAndScan(onUpdate: RenderCallback) {
 export async function runFolderScan(onUpdate: RenderCallback) {
   const trimmed = state.folderPathInput.trim();
   if (!trimmed) {
-    state.scanError = "Lütfen taranacak bir klasör yolu seçin veya girin.";
+    state.scanError = t().errNoFolderPath;
     onUpdate();
     return;
   }
@@ -101,7 +103,7 @@ export async function runFolderScan(onUpdate: RenderCallback) {
   state.scanProgress = {
     processed: 0,
     total: 0,
-    currentFile: "Dosyalar taranıyor...",
+    currentFile: t().scanScanningFiles,
     bloatedCount: 0,
   };
   state.inspectedItemPath = null;
@@ -139,7 +141,7 @@ export async function cancelFolderScan() {
   const btn = document.getElementById("btn-cancel-scan") as HTMLButtonElement | null;
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "İptal ediliyor...";
+    btn.textContent = t().cancelling;
   }
   try {
     await invoke("cancel_scan");
@@ -151,8 +153,8 @@ export async function cancelFolderScan() {
 export async function pickSingleMediaAndAnalyze(onUpdate: RenderCallback) {
   const picked = await open({
     multiple: false,
-    title: "Analiz Edilecek Medya Dosyasını Seç",
-    filters: [{ name: "Video ve Fotoğraflar", extensions: MEDIA_EXTENSIONS }],
+    title: t().dialogPickMedia,
+    filters: [{ name: t().dialogMediaFilter, extensions: MEDIA_EXTENSIONS }],
   });
   if (typeof picked === "string") {
     state.activeView = "single";
@@ -164,7 +166,7 @@ export async function pickSingleMediaAndAnalyze(onUpdate: RenderCallback) {
 export async function runSingleAnalysis(onUpdate: RenderCallback) {
   const trimmed = state.selectedFilePath.trim();
   if (!trimmed) {
-    state.singleError = "Lütfen önce bir dosya yolu seçin veya girin.";
+    state.singleError = t().errNoFilePath;
     onUpdate();
     return;
   }
@@ -213,7 +215,7 @@ export async function startConversionQueue(onUpdate: RenderCallback) {
   }
 
   if (items.length === 0) {
-    state.queueError = "Lütfen dönüştürmek için en az bir dosya işaretleyin.";
+    state.queueError = t().errNoSelectedItems;
     state.activeView = "queue";
     onUpdate();
     return;
@@ -229,7 +231,7 @@ export async function startConversionQueue(onUpdate: RenderCallback) {
   state.queueProgress = {
     index: 0,
     total: items.length,
-    currentFile: "Kuyruk başlatılıyor...",
+    currentFile: t().queueStarting,
     paused: false,
     convertedCount: 0,
     skippedCount: 0,
@@ -267,11 +269,11 @@ export async function togglePauseQueue() {
   const btn = document.getElementById("btn-pause-queue") as HTMLButtonElement | null;
   if (state.isQueuePaused) {
     state.isQueuePaused = false;
-    if (btn) btn.textContent = "Duraklat";
+    if (btn) btn.textContent = t().pause;
     await invoke("resume_conversion_queue");
   } else {
     state.isQueuePaused = true;
-    if (btn) btn.textContent = "Devam Et";
+    if (btn) btn.textContent = t().resume;
     await invoke("pause_conversion_queue");
   }
 }
@@ -282,7 +284,7 @@ export async function cancelQueue() {
   const btn = document.getElementById("btn-cancel-queue") as HTMLButtonElement | null;
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "İptal ediliyor...";
+    btn.textContent = t().cancelling;
   }
   await invoke("cancel_conversion_queue");
 }

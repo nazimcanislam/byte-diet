@@ -1,4 +1,5 @@
 import { escapeHtml, formatBytes, getRelativeFolder } from "../format";
+import { localizeDiagnosis, localizeTargetOptionLabel, t } from "../i18n";
 import { icons } from "../icons";
 import {
   getEngineHealth,
@@ -12,6 +13,7 @@ import { renderOptionsDrawer } from "./optionsDrawer";
 
 function renderScanProgressBanner(): string {
   if (!state.isScanning || !state.scanProgress) return "";
+  const tr = t();
   const pct =
     state.scanProgress.total > 0
       ? Math.round((state.scanProgress.processed / state.scanProgress.total) * 100)
@@ -21,12 +23,16 @@ function renderScanProgressBanner(): string {
     <div class="progress-banner">
       <div class="progress-header">
         <span id="scan-progress-stats" class="num">
-          <strong>${state.scanProgress.processed}</strong> / ${state.scanProgress.total || "?"} dosya analiz edildi · <strong>${state.scanProgress.bloatedCount}</strong> şişkin bulundu
+          ${tr.scanProgressStats(
+            state.scanProgress.processed,
+            state.scanProgress.total || "?",
+            state.scanProgress.bloatedCount
+          )}
         </span>
         <div class="topbar-right">
-          <span id="scan-progress-pct" class="badge accent num">%${pct}</span>
+          <span id="scan-progress-pct" class="badge accent num">${tr.percent(pct)}</span>
           <button id="btn-cancel-scan" class="btn btn-danger btn-sm" type="button" ${state.isCancellingScan ? "disabled" : ""}>
-            ${state.isCancellingScan ? "İptal ediliyor..." : "İptal Et"}
+            ${state.isCancellingScan ? tr.cancelling : tr.cancel}
           </button>
         </div>
       </div>
@@ -34,35 +40,31 @@ function renderScanProgressBanner(): string {
         <div id="scan-progress-fill" class="progress-fill" style="width: ${pct}%"></div>
       </div>
       <div id="scan-progress-file" class="progress-file mono">
-        İşlenen: ${escapeHtml(state.scanProgress.currentFile)}
+        ${escapeHtml(tr.scanProcessingFile(state.scanProgress.currentFile))}
       </div>
     </div>
   `;
 }
 
 function renderEmptyWelcome(ready: boolean): string {
+  const tr = t();
   return `
     <div class="empty-canvas">
       <div class="empty-card">
         <div class="empty-icon">${icons.folderOpen(24)}</div>
-        <h2>Denetlenecek Medya Klasörünü Seçin</h2>
-        <p>
-          ByteDiet klasörünüzü salt okunur tarar, video BPP ve fotoğraf piksel yoğunluğunu ölçerek
-          yalnızca gereksiz yer kaplayan dosyaları raporlar.
-        </p>
+        <h2>${escapeHtml(tr.emptyFolderTitle)}</h2>
+        <p>${escapeHtml(tr.emptyFolderDesc)}</p>
         <div class="empty-actions">
           <button id="btn-empty-pick-folder" class="btn btn-primary" type="button" ${!ready || state.isScanning ? "disabled" : ""}>
             ${icons.folder(15)}
-            <span>Klasör Seç</span>
+            <span>${escapeHtml(tr.pickFolder)}</span>
           </button>
           <button id="btn-empty-single" class="btn" type="button" ${!ready ? "disabled" : ""}>
             ${icons.fileSearch(15)}
-            <span>Tekil Dosya Testi</span>
+            <span>${escapeHtml(tr.emptySingleTest)}</span>
           </button>
         </div>
-        <div class="kbd-hint">
-          Veya bir klasörü doğrudan pencereye sürükleyip bırakın · Kısayol: <kbd>Ctrl+O</kbd>
-        </div>
+        <div class="kbd-hint">${tr.emptyDragHint}</div>
       </div>
     </div>
   `;
@@ -72,6 +74,7 @@ function renderAuditWorkspace(): string {
   const report = state.scanReport;
   if (!report) return "";
 
+  const tr = t();
   const totals = getSelectionTotals();
   const visibleItems = getFilteredSortedItems();
   const allVisibleSelected =
@@ -80,24 +83,24 @@ function renderAuditWorkspace(): string {
   return `
     <div class="kpi-strip">
       <div class="kpi-cell">
-        <span class="kpi-label">Taranan Medya ${report.cancelled ? "(Kısmi)" : ""}</span>
-        <span class="kpi-value">${report.analyzedCount} dosya</span>
-        <span class="kpi-sub">${report.videoCount} video · ${report.photoCount} fotoğraf · ${(report.durationMs / 1000).toFixed(2)} sn</span>
+        <span class="kpi-label">${escapeHtml(tr.kpiScannedMedia(report.cancelled))}</span>
+        <span class="kpi-value">${escapeHtml(tr.kpiFilesCount(report.analyzedCount))}</span>
+        <span class="kpi-sub">${escapeHtml(tr.kpiScannedSub(report.videoCount, report.photoCount, (report.durationMs / 1000).toFixed(2)))}</span>
       </div>
       <div class="kpi-cell">
-        <span class="kpi-label">Şişkin / Verimsiz</span>
-        <span class="kpi-value">${report.bloatedCount} dosya</span>
-        <span class="kpi-sub">${report.efficientCount} dosya zaten verimli</span>
+        <span class="kpi-label">${escapeHtml(tr.kpiBloated)}</span>
+        <span class="kpi-value">${escapeHtml(tr.kpiFilesCount(report.bloatedCount))}</span>
+        <span class="kpi-sub">${escapeHtml(tr.kpiEfficientSub(report.efficientCount))}</span>
       </div>
       <div class="kpi-cell">
-        <span class="kpi-label">Seçili Dosyalar</span>
-        <span class="kpi-value">${totals.selectedCount} dosya</span>
+        <span class="kpi-label">${escapeHtml(tr.kpiSelectedFiles)}</span>
+        <span class="kpi-value">${escapeHtml(tr.kpiFilesCount(totals.selectedCount))}</span>
         <span class="kpi-sub num">${formatBytes(totals.selectedOrigBytes)} → ${formatBytes(totals.selectedNewBytes)}</span>
       </div>
       <div class="kpi-cell highlight">
-        <span class="kpi-label">Tahmini Alan Kazancı</span>
+        <span class="kpi-label">${escapeHtml(tr.kpiEstSavings)}</span>
         <span class="kpi-value">${formatBytes(totals.selectedSavingsBytes)}</span>
-        <span class="kpi-sub num">Seçililerde %${totals.selectedSavingsPct.toFixed(1)} tasarruf</span>
+        <span class="kpi-sub num">${escapeHtml(tr.kpiEstSavingsSub(totals.selectedSavingsPct.toFixed(1)))}</span>
       </div>
     </div>
 
@@ -109,52 +112,52 @@ function renderAuditWorkspace(): string {
             id="input-search-table"
             class="input input-sm"
             type="text"
-            placeholder="Dosya ara... (Ctrl+F)"
+            placeholder="${escapeHtml(tr.searchPlaceholder)}"
             value="${escapeHtml(state.searchQuery)}"
             style="width: 190px;"
           />
         </div>
 
-        <select id="filter-kind" class="select select-sm" aria-label="Filtre">
-          <option value="all" ${state.filterKind === "all" ? "selected" : ""}>Tümü (${report.analyzedCount})</option>
-          <option value="bloated" ${state.filterKind === "bloated" ? "selected" : ""}>Şişkinler (${report.bloatedCount})</option>
-          <option value="efficient" ${state.filterKind === "efficient" ? "selected" : ""}>Verimliler (${report.efficientCount})</option>
-          <option value="video" ${state.filterKind === "video" ? "selected" : ""}>Videolar (${report.videoCount})</option>
-          <option value="photo" ${state.filterKind === "photo" ? "selected" : ""}>Fotoğraflar (${report.photoCount})</option>
+        <select id="filter-kind" class="select select-sm" aria-label="${escapeHtml(tr.filterAriaLabel)}">
+          <option value="all" ${state.filterKind === "all" ? "selected" : ""}>${escapeHtml(tr.filterAll(report.analyzedCount))}</option>
+          <option value="bloated" ${state.filterKind === "bloated" ? "selected" : ""}>${escapeHtml(tr.filterBloated(report.bloatedCount))}</option>
+          <option value="efficient" ${state.filterKind === "efficient" ? "selected" : ""}>${escapeHtml(tr.filterEfficient(report.efficientCount))}</option>
+          <option value="video" ${state.filterKind === "video" ? "selected" : ""}>${escapeHtml(tr.filterVideo(report.videoCount))}</option>
+          <option value="photo" ${state.filterKind === "photo" ? "selected" : ""}>${escapeHtml(tr.filterPhoto(report.photoCount))}</option>
         </select>
 
-        <select id="sort-by" class="select select-sm" aria-label="Sıralama">
-          <option value="savings" ${state.sortBy === "savings" ? "selected" : ""}>Sırala: Kazanç</option>
-          <option value="size" ${state.sortBy === "size" ? "selected" : ""}>Sırala: Boyut</option>
-          <option value="density" ${state.sortBy === "density" ? "selected" : ""}>Sırala: Yoğunluk</option>
-          <option value="name" ${state.sortBy === "name" ? "selected" : ""}>Sırala: Ad</option>
+        <select id="sort-by" class="select select-sm" aria-label="${escapeHtml(tr.sortAriaLabel)}">
+          <option value="savings" ${state.sortBy === "savings" ? "selected" : ""}>${escapeHtml(tr.sortSavings)}</option>
+          <option value="size" ${state.sortBy === "size" ? "selected" : ""}>${escapeHtml(tr.sortSize)}</option>
+          <option value="density" ${state.sortBy === "density" ? "selected" : ""}>${escapeHtml(tr.sortDensity)}</option>
+          <option value="name" ${state.sortBy === "name" ? "selected" : ""}>${escapeHtml(tr.sortName)}</option>
         </select>
 
         <span class="subtoolbar-divider"></span>
 
-        <button id="btn-select-bloated" class="btn btn-ghost btn-sm" type="button">Şişkinleri Seç</button>
-        <button id="btn-select-all" class="btn btn-ghost btn-sm" type="button">Tümü</button>
-        <button id="btn-select-none" class="btn btn-ghost btn-sm" type="button">Temizle</button>
+        <button id="btn-select-bloated" class="btn btn-ghost btn-sm" type="button">${escapeHtml(tr.selectBloated)}</button>
+        <button id="btn-select-all" class="btn btn-ghost btn-sm" type="button">${escapeHtml(tr.selectAll)}</button>
+        <button id="btn-select-none" class="btn btn-ghost btn-sm" type="button">${escapeHtml(tr.selectNone)}</button>
       </div>
 
       <div class="subtoolbar-group">
-        <select id="bulk-video-target" class="select select-sm" title="Tüm videolar için toplu hedef seç">
-          <option value="" ${state.bulkVideoTarget === "" ? "selected" : ""}>Video Hedefi...</option>
-          ${state.bulkVideoTarget === "custom" ? `<option value="custom" selected>Video: Özel</option>` : ""}
-          <option value="same" ${state.bulkVideoTarget === "same" ? "selected" : ""}>Video: Orijinal Kodek</option>
+        <select id="bulk-video-target" class="select select-sm" title="${escapeHtml(tr.bulkVideoTitle)}">
+          <option value="" ${state.bulkVideoTarget === "" ? "selected" : ""}>${escapeHtml(tr.bulkVideoPlaceholder)}</option>
+          ${state.bulkVideoTarget === "custom" ? `<option value="custom" selected>${escapeHtml(tr.bulkVideoCustom)}</option>` : ""}
+          <option value="same" ${state.bulkVideoTarget === "same" ? "selected" : ""}>${escapeHtml(tr.bulkVideoSame)}</option>
           <option value="h264" ${state.bulkVideoTarget === "h264" ? "selected" : ""}>Video: H.264</option>
           <option value="hevc" ${state.bulkVideoTarget === "hevc" ? "selected" : ""}>Video: H.265 (HEVC)</option>
           <option value="av1" ${state.bulkVideoTarget === "av1" ? "selected" : ""}>Video: AV1</option>
         </select>
 
-        <select id="bulk-photo-target" class="select select-sm" title="Tüm fotoğraflar için toplu hedef seç">
-          <option value="" ${state.bulkPhotoTarget === "" ? "selected" : ""}>Fotoğraf Hedefi...</option>
-          ${state.bulkPhotoTarget === "custom" ? `<option value="custom" selected>Foto: Özel</option>` : ""}
-          <option value="same" ${state.bulkPhotoTarget === "same" ? "selected" : ""}>Foto: Orijinal Format</option>
-          <option value="jpg" ${state.bulkPhotoTarget === "jpg" ? "selected" : ""}>Foto: JPG</option>
-          <option value="webp" ${state.bulkPhotoTarget === "webp" ? "selected" : ""}>Foto: WebP</option>
-          <option value="heic" ${state.bulkPhotoTarget === "heic" ? "selected" : ""}>Foto: HEIC</option>
-          <option value="avif" ${state.bulkPhotoTarget === "avif" ? "selected" : ""}>Foto: AVIF</option>
+        <select id="bulk-photo-target" class="select select-sm" title="${escapeHtml(tr.bulkPhotoTitle)}">
+          <option value="" ${state.bulkPhotoTarget === "" ? "selected" : ""}>${escapeHtml(tr.bulkPhotoPlaceholder)}</option>
+          ${state.bulkPhotoTarget === "custom" ? `<option value="custom" selected>${escapeHtml(tr.bulkPhotoCustom)}</option>` : ""}
+          <option value="same" ${state.bulkPhotoTarget === "same" ? "selected" : ""}>${escapeHtml(tr.bulkPhotoSame)}</option>
+          <option value="jpg" ${state.bulkPhotoTarget === "jpg" ? "selected" : ""}>${escapeHtml(tr.kindPhoto)}: JPG</option>
+          <option value="webp" ${state.bulkPhotoTarget === "webp" ? "selected" : ""}>${escapeHtml(tr.kindPhoto)}: WebP</option>
+          <option value="heic" ${state.bulkPhotoTarget === "heic" ? "selected" : ""}>${escapeHtml(tr.kindPhoto)}: HEIC</option>
+          <option value="avif" ${state.bulkPhotoTarget === "avif" ? "selected" : ""}>${escapeHtml(tr.kindPhoto)}: AVIF</option>
         </select>
       </div>
     </div>
@@ -162,19 +165,19 @@ function renderAuditWorkspace(): string {
     <div class="table-container">
       ${
         visibleItems.length === 0
-          ? `<div class="empty-canvas"><div class="form-hint">Filtre kriterlerine uyan dosya bulunamadı.</div></div>`
+          ? `<div class="empty-canvas"><div class="form-hint">${escapeHtml(tr.noMatchingFiles)}</div></div>`
           : `<table class="data-table">
               <thead>
                 <tr>
                   <th style="width: 36px;">
-                    <input id="chk-visible-all" type="checkbox" title="Görünenleri Seç/Bırak" ${allVisibleSelected ? "checked" : ""} />
+                    <input id="chk-visible-all" type="checkbox" title="${escapeHtml(tr.selectVisibleTitle)}" ${allVisibleSelected ? "checked" : ""} />
                   </th>
-                  <th>Dosya</th>
-                  <th>Özellikler</th>
-                  <th>Yoğunluk / BPP</th>
-                  <th>Teşhis</th>
-                  <th>Hedef</th>
-                  <th>Boyut → Tahmini</th>
+                  <th>${escapeHtml(tr.colFile)}</th>
+                  <th>${escapeHtml(tr.colSpecs)}</th>
+                  <th>${escapeHtml(tr.colDensity)}</th>
+                  <th>${escapeHtml(tr.colDiagnosis)}</th>
+                  <th>${escapeHtml(tr.colTarget)}</th>
+                  <th>${escapeHtml(tr.colSizeEst)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,13 +191,14 @@ function renderAuditWorkspace(): string {
                     const estNew = getItemEstimatedNewBytes(item);
                     const estSave = Math.max(0, item.sizeBytes - estNew);
                     const estPct = item.sizeBytes > 0 ? (estSave / item.sizeBytes) * 100 : 0;
+                    const diag = localizeDiagnosis(item);
 
                     const densityCell =
                       item.kind === "video"
                         ? `<div class="num"><strong>${item.bpp?.toFixed(3) ?? "-"}</strong> BPP</div>
-                           <div class="cell-sub num">Eşik ${item.bppParameters?.finalThresholdBpp.toFixed(3) ?? "-"}</div>`
+                           <div class="cell-sub num">${escapeHtml(tr.thresholdPrefix(item.bppParameters?.finalThresholdBpp.toFixed(3) ?? "-"))}</div>`
                         : `<div class="num"><strong>${item.bytesPerPixel?.toFixed(3) ?? "-"}</strong> B/px</div>
-                           <div class="cell-sub num">Eşik ${item.densityThreshold?.toFixed(2) ?? "-"}${item.hasAlpha ? " · Alpha" : ""}</div>`;
+                           <div class="cell-sub num">${escapeHtml(tr.thresholdPrefix(item.densityThreshold?.toFixed(2) ?? "-"))}${item.hasAlpha ? " · Alpha" : ""}</div>`;
 
                     const specsCell =
                       item.kind === "video"
@@ -217,7 +221,7 @@ function renderAuditWorkspace(): string {
                         </td>
                         <td>
                           <div class="cell-primary">
-                            <span class="badge badge-kind">${item.kind === "video" ? "VİDEO" : "FOTO"}</span>
+                            <span class="badge badge-kind">${item.kind === "video" ? tr.kindVideoBadge : tr.kindPhotoBadge}</span>
                             <span class="cell-filename" title="${escapeHtml(item.fileName)}">${escapeHtml(item.fileName)}</span>
                           </div>
                           <div class="cell-sub" title="${escapeHtml(item.filePath)}">
@@ -227,8 +231,8 @@ function renderAuditWorkspace(): string {
                         <td>${specsCell}</td>
                         <td>${densityCell}</td>
                         <td>
-                          <span class="badge ${item.isBloated ? "warn" : "ok"}" title="${escapeHtml(item.reason)}">
-                            ${escapeHtml(item.diagnosisLabel)}
+                          <span class="badge ${item.isBloated ? "warn" : "ok"}" title="${escapeHtml(diag.reason)}">
+                            ${escapeHtml(diag.label)}
                           </span>
                         </td>
                         <td class="row-select-cell">
@@ -237,7 +241,7 @@ function renderAuditWorkspace(): string {
                               .map(
                                 (opt) =>
                                   `<option value="${escapeHtml(opt.id)}" ${opt.id === currentTarget ? "selected" : ""}>
-                                    ${escapeHtml(opt.label)}${opt.isRecommended ? " ★" : ""}
+                                    ${escapeHtml(localizeTargetOptionLabel(item, opt))}${opt.isRecommended ? " ★" : ""}
                                   </option>`
                               )
                               .join("")}
@@ -246,7 +250,7 @@ function renderAuditWorkspace(): string {
                         <td class="num">
                           <div>${formatBytes(item.sizeBytes)} → <strong>${formatBytes(estNew)}</strong></div>
                           <div class="${estSave > 0 ? "savings-pos" : "cell-sub"}">
-                            ${estSave > 0 ? `-${formatBytes(estSave)} (%${estPct.toFixed(1)})` : "Değişim yok"}
+                            ${estSave > 0 ? `-${formatBytes(estSave)} (${tr.percent(estPct.toFixed(1))})` : tr.noChange}
                           </div>
                         </td>
                       </tr>
@@ -264,7 +268,7 @@ function renderAuditWorkspace(): string {
             ${
               report.errors.length > 0
                 ? `<details>
-                    <summary>Okunamayan / hata alan dosyalar (${report.errors.length})${state.copySkippedToOutput ? " — output klasörüne aynen kopyalanacak" : ""}</summary>
+                    <summary>${escapeHtml(tr.unreadableFiles(report.errors.length, state.copySkippedToOutput))}</summary>
                     <ul class="simple-list">
                       ${report.errors
                         .map(
@@ -279,7 +283,7 @@ function renderAuditWorkspace(): string {
             ${
               (report.unrecognizedFiles?.length ?? 0) > 0
                 ? `<details>
-                    <summary>Medya dışı diğer dosyalar (${report.unrecognizedFiles.length})${state.copySkippedToOutput ? " — output klasörüne aynen kopyalanacak" : ""}</summary>
+                    <summary>${escapeHtml(tr.otherFiles(report.unrecognizedFiles.length, state.copySkippedToOutput))}</summary>
                     <ul class="simple-list">
                       ${report.unrecognizedFiles
                         .slice(0, 100)
@@ -287,7 +291,7 @@ function renderAuditWorkspace(): string {
                         .join("")}
                       ${
                         report.unrecognizedFiles.length > 100
-                          ? `<li>... ve ${report.unrecognizedFiles.length - 100} dosya daha</li>`
+                          ? `<li>${escapeHtml(tr.andMoreFiles(report.unrecognizedFiles.length - 100))}</li>`
                           : ""
                       }
                     </ul>
@@ -301,6 +305,7 @@ function renderAuditWorkspace(): string {
 }
 
 export function renderFolderView(): string {
+  const tr = t();
   const health = getEngineHealth();
   const ready = health.anyReady;
   const totals = getSelectionTotals();
@@ -312,20 +317,20 @@ export function renderFolderView(): string {
           id="input-folder-path"
           class="input path-input mono"
           type="text"
-          placeholder="Klasör yolu seçin veya yapıştırın..."
+          placeholder="${escapeHtml(tr.folderPathPlaceholder)}"
           value="${escapeHtml(state.folderPathInput)}"
         />
         <button id="btn-pick-folder" class="btn" type="button" ${!ready || state.isScanning ? "disabled" : ""}>
           ${icons.folder(14)}
-          <span>Klasör Seç</span>
+          <span>${escapeHtml(tr.pickFolder)}</span>
         </button>
         <button id="btn-scan-folder" class="btn" type="button" ${!ready || state.isScanning ? "disabled" : ""}>
           ${icons.refresh(14)}
-          <span>${state.isScanning ? "Taranıyor..." : "Tara"}</span>
+          <span>${state.isScanning ? tr.scanning : tr.scan}</span>
         </button>
-        <label class="checkbox-label" title="Alt klasörleri de tara (_yedek ve output otomatik atlanır)">
+        <label class="checkbox-label" title="${escapeHtml(tr.subfoldersTitle)}">
           <input id="chk-subfolders" type="checkbox" ${state.includeSubfolders ? "checked" : ""} ${state.isScanning ? "disabled" : ""} />
-          <span>Alt klasörler</span>
+          <span>${escapeHtml(tr.subfoldersLabel)}</span>
         </label>
       </div>
 
@@ -334,16 +339,16 @@ export function renderFolderView(): string {
           id="btn-toggle-options"
           class="btn ${state.rightDrawer === "options" ? "btn-active-toggle" : ""}"
           type="button"
-          title="Sıkıştırma, GPU, yedekleme ve çıktı ayarları"
+          title="${escapeHtml(tr.optionsBtnTitle)}"
         >
           ${icons.sliders(14)}
-          <span>Ayarlar</span>
+          <span>${escapeHtml(tr.optionsBtn)}</span>
         </button>
         ${
           state.scanReport
             ? `<button id="btn-start-queue" class="btn btn-primary" type="button" ${totals.selectedCount === 0 || state.isConverting ? "disabled" : ""}>
                 ${icons.play(13)}
-                <span>${state.isConverting ? "Dönüştürülüyor..." : `Dönüştür (${totals.selectedCount})`}</span>
+                <span>${state.isConverting ? tr.converting : tr.convertCount(totals.selectedCount)}</span>
               </button>`
             : ""
         }

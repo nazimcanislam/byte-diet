@@ -1,16 +1,19 @@
 import { escapeHtml, formatBytes } from "../format";
+import { localizeMetadataDetails, t } from "../i18n";
 import { icons } from "../icons";
 import { state } from "../state";
 import type { ConversionItemResult } from "../types";
 
 function renderStatusBadge(status: ConversionItemResult["status"]): string {
-  if (status === "converted") return `<span class="badge ok">Dönüştürüldü</span>`;
-  if (status === "skippedNotSmaller") return `<span class="badge warn">Atlandı (Küçülmedi)</span>`;
-  if (status === "cancelled") return `<span class="badge">İptal Edildi</span>`;
-  return `<span class="badge err">Hata</span>`;
+  const tr = t();
+  if (status === "converted") return `<span class="badge ok">${escapeHtml(tr.queueBadgeConverted)}</span>`;
+  if (status === "skippedNotSmaller") return `<span class="badge warn">${escapeHtml(tr.queueBadgeSkipped)}</span>`;
+  if (status === "cancelled") return `<span class="badge">${escapeHtml(tr.queueBadgeCancelled)}</span>`;
+  return `<span class="badge err">${escapeHtml(tr.queueBadgeFailed)}</span>`;
 }
 
 export function renderQueueView(): string {
+  const tr = t();
   let contentHtml = "";
 
   if (state.queueError) {
@@ -18,7 +21,7 @@ export function renderQueueView(): string {
       <div class="callout err">
         ${icons.alertTriangle(15)}
         <div class="callout-body">
-          <div class="callout-title">Kuyruk Başlatılamadı</div>
+          <div class="callout-title">${escapeHtml(tr.queueStartErrorTitle)}</div>
           <div>${escapeHtml(state.queueError)}</div>
         </div>
       </div>
@@ -30,28 +33,35 @@ export function renderQueueView(): string {
     contentHtml = `
       <div class="panel">
         <div class="panel-header">
-          <h3 class="panel-title">${icons.layers(15)} Güvenli Dönüştürme Kuyruğu Çalışıyor</h3>
+          <h3 class="panel-title">${icons.layers(15)} ${escapeHtml(tr.queueRunningTitle)}</h3>
           <div class="topbar-right">
             <button id="btn-pause-queue" class="btn btn-sm" type="button">
-              ${state.isQueuePaused ? `${icons.play(13)} Devam Et` : `${icons.pause(13)} Duraklat`}
+              ${state.isQueuePaused ? `${icons.play(13)} ${escapeHtml(tr.resume)}` : `${icons.pause(13)} ${escapeHtml(tr.pause)}`}
             </button>
             <button id="btn-cancel-queue" class="btn btn-danger btn-sm" type="button" ${state.isCancellingQueue ? "disabled" : ""}>
-              ${state.isCancellingQueue ? "İptal ediliyor..." : "İptal Et"}
+              ${escapeHtml(state.isCancellingQueue ? tr.cancelling : tr.cancel)}
             </button>
           </div>
         </div>
         <div class="panel-body">
           <div class="progress-meta">
             <span id="queue-progress-stats" class="num">
-              <strong>${p.index}</strong> / ${p.total} dosya · Dönüştürülen: <strong>${p.convertedCount}</strong> · Atlanan: <strong>${p.skippedCount}</strong> · Hata: <strong>${p.failedCount}</strong> · Kazanç: <strong>${formatBytes(p.totalSavedBytes)}</strong>
+              ${tr.queueProgressStats(
+                p.index,
+                p.total,
+                p.convertedCount,
+                p.skippedCount,
+                p.failedCount,
+                formatBytes(p.totalSavedBytes)
+              )}
             </span>
-            <span id="queue-progress-pct" class="badge accent num">${p.paused ? `Duraklatıldı (%${pct})` : `%${pct}`}</span>
+            <span id="queue-progress-pct" class="badge accent num">${p.paused ? tr.queuePausedPct(pct) : tr.percent(pct)}</span>
           </div>
           <div class="progress-track">
             <div id="queue-progress-fill" class="progress-fill" style="width: ${pct}%"></div>
           </div>
           <div id="queue-progress-file" class="progress-file mono">
-            ${p.paused ? "Kuyruk duraklatıldı — devam etmek için 'Devam Et' butonuna tıklayın." : `Dönüştürülüyor: ${escapeHtml(p.currentFile)}`}
+            ${escapeHtml(p.paused ? tr.queuePausedHint : tr.queueConvertingFile(p.currentFile))}
           </div>
         </div>
       </div>
@@ -65,30 +75,30 @@ export function renderQueueView(): string {
       <div class="panel">
         <div class="panel-header">
           <h3 class="panel-title">
-            ${icons.check(15)} Dönüştürme Raporu ${s.cancelled ? "(İptal Edildi)" : "(Tamamlandı)"}
+            ${icons.check(15)} ${escapeHtml(tr.queueReportTitle(s.cancelled))}
           </h3>
           <button id="btn-rescan-after-convert" class="btn btn-primary btn-sm" type="button">
-            ${icons.refresh(13)} Klasörü Yeniden Tara
+            ${icons.refresh(13)} ${escapeHtml(tr.queueRescanFolder)}
           </button>
         </div>
 
         <div class="kpi-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
           <div class="kpi-cell highlight">
-            <span class="kpi-label">Gerçekleşen Alan Kazancı</span>
+            <span class="kpi-label">${escapeHtml(tr.kpiActualSavings)}</span>
             <span class="kpi-value">${formatBytes(s.totalSavedBytes)}</span>
-            <span class="kpi-sub num">%${savedPct.toFixed(1)} tasarruf (${formatBytes(s.totalOriginalBytes)} → ${formatBytes(s.totalNewBytes)})</span>
+            <span class="kpi-sub num">${escapeHtml(tr.kpiActualSavingsSub(savedPct.toFixed(1), formatBytes(s.totalOriginalBytes), formatBytes(s.totalNewBytes)))}</span>
           </div>
           <div class="kpi-cell">
-            <span class="kpi-label">Output Klasörü Bütünlüğü</span>
-            <span class="kpi-value">${s.totalFilesInOutput} dosya</span>
-            <span class="kpi-sub">${s.convertedCount} dönüştürüldü · ${s.skippedNotSmallerCount} küçülmedi · ${s.failedCount} hata${s.copiedUnselectedCount > 0 ? ` · ${s.copiedUnselectedCount} korundu` : ""}</span>
+            <span class="kpi-label">${escapeHtml(tr.kpiOutputIntegrity)}</span>
+            <span class="kpi-value">${escapeHtml(tr.kpiFilesCount(s.totalFilesInOutput))}</span>
+            <span class="kpi-sub">${escapeHtml(tr.kpiOutputIntegritySub(s.convertedCount, s.skippedNotSmallerCount, s.failedCount, s.copiedUnselectedCount))}</span>
           </div>
           <div class="kpi-cell">
-            <span class="kpi-label">EXIF & Zaman Damgası</span>
+            <span class="kpi-label">${escapeHtml(tr.kpiExifTimestamps)}</span>
             <span class="kpi-value" style="color: ${s.metadataWarningCount === 0 ? "var(--ok-text)" : "var(--warn-text)"};">
-              ${s.metadataVerifiedCount} / ${s.convertedCount} doğrulandı
+              ${escapeHtml(tr.kpiExifVerified(s.metadataVerifiedCount, s.convertedCount))}
             </span>
-            <span class="kpi-sub">${s.metadataWarningCount === 0 ? "Tüm metaveriler eksiksiz korundu" : `${s.metadataWarningCount} dosyada uyarı var`}</span>
+            <span class="kpi-sub">${escapeHtml(s.metadataWarningCount === 0 ? tr.kpiExifAllOk : tr.kpiExifWarnings(s.metadataWarningCount))}</span>
           </div>
         </div>
 
@@ -96,19 +106,19 @@ export function renderQueueView(): string {
           <table class="data-table">
             <thead>
               <tr>
-                <th>Dosya</th>
-                <th>Durum</th>
-                <th>Kodlayıcı</th>
-                <th>Boyut & Kazanç</th>
-                <th>EXIF / Zaman</th>
-                <th>Yedek / Açıklama</th>
+                <th>${escapeHtml(tr.colFile)}</th>
+                <th>${escapeHtml(tr.colStatus)}</th>
+                <th>${escapeHtml(tr.colEncoder)}</th>
+                <th>${escapeHtml(tr.colSizeSavings)}</th>
+                <th>${escapeHtml(tr.colExifTime)}</th>
+                <th>${escapeHtml(tr.colBackupNote)}</th>
               </tr>
             </thead>
             <tbody>
               ${s.results
                 .map((res) => {
                   const metaText = res.metadataReport
-                    ? `${res.metadataReport.timestampsPreserved && res.metadataReport.exifPreserved ? "✓" : "⚠"} ${escapeHtml(res.metadataReport.details)}`
+                    ? `${res.metadataReport.timestampsPreserved && res.metadataReport.exifPreserved ? "✓" : "⚠"} ${escapeHtml(localizeMetadataDetails(res.metadataReport))}`
                     : "-";
                   const sizeText =
                     res.status === "converted"
@@ -138,15 +148,12 @@ export function renderQueueView(): string {
       <div class="empty-canvas">
         <div class="empty-card">
           <div class="empty-icon">${icons.layers(24)}</div>
-          <h2>Aktif Dönüştürme Kuyruğu Yok</h2>
-          <p>
-            Klasör Denetimi ekranında taranan dosyaları işaretleyip <strong>Dönüştür</strong> butonuna
-            tıkladığınızda canlı ilerleme ve EXIF doğrulama raporu burada görünür.
-          </p>
+          <h2>${escapeHtml(tr.emptyQueueTitle)}</h2>
+          <p>${tr.emptyQueueDesc}</p>
           <div class="empty-actions">
             <button class="btn btn-primary" type="button" data-nav="folder">
               ${icons.folder(15)}
-              <span>Klasör Denetimine Git</span>
+              <span>${escapeHtml(tr.goToFolderAudit)}</span>
             </button>
           </div>
         </div>
@@ -157,12 +164,12 @@ export function renderQueueView(): string {
   return `
     <header class="topbar">
       <div class="topbar-left">
-        <span class="topbar-title">Dönüştürme Kuyruğu</span>
+        <span class="topbar-title">${escapeHtml(tr.queueTitle)}</span>
       </div>
       <div class="topbar-right">
         <button class="btn btn-sm" type="button" data-nav="folder">
           ${icons.folder(14)}
-          <span>Klasör Denetimi</span>
+          <span>${escapeHtml(tr.navFolder)}</span>
         </button>
       </div>
     </header>

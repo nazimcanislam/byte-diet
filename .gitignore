@@ -3,6 +3,7 @@ node_modules/
 
 # Frontend build output
 dist/
+.astro/
 
 # Rust / Tauri build artifacts
 src-tauri/target/

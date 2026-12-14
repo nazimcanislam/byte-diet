@@ -12,9 +12,11 @@ import {
   togglePauseQueue,
 } from "../api";
 import { formatBytes } from "../format";
+import { t } from "../i18n";
 import { icons } from "../icons";
 import {
   applyBulkTarget,
+  applyLanguage,
   applyTheme,
   getFilteredSortedItems,
   state,
@@ -22,6 +24,7 @@ import {
   type BackupMode,
   type CompressionProfile,
   type FilterKind,
+  type LanguageMode,
   type OutputMode,
   type SortBy,
   type ThemeMode,
@@ -65,8 +68,8 @@ export function render() {
         ? `<div class="drag-overlay">
             <div class="drag-overlay-card">
               <div style="color: var(--accent);">${icons.folderOpen(32)}</div>
-              <h3>Klasör veya Dosyayı Bırakın</h3>
-              <p>Klasör bırakırsanız paralel denetim, dosya bırakırsanız tekil analiz başlar.</p>
+              <h3>${t().dragTitle}</h3>
+              <p>${t().dragDesc}</p>
             </div>
           </div>`
         : ""
@@ -80,39 +83,48 @@ export function render() {
 export function updateScanProgressDom() {
   const p = state.scanProgress;
   if (!p) return;
+  const tr = t();
   const pct = p.total > 0 ? Math.round((p.processed / p.total) * 100) : 0;
 
   const statsEl = document.getElementById("scan-progress-stats");
   if (statsEl) {
-    statsEl.innerHTML = `<strong>${p.processed}</strong> / ${p.total || "?"} dosya analiz edildi · <strong>${p.bloatedCount}</strong> şişkin bulundu`;
+    statsEl.innerHTML = tr.scanProgressStats(p.processed, p.total || "?", p.bloatedCount);
   }
   const pctEl = document.getElementById("scan-progress-pct");
-  if (pctEl) pctEl.textContent = `%${pct}`;
+  if (pctEl) pctEl.textContent = tr.percent(pct);
   const fillEl = document.getElementById("scan-progress-fill");
   if (fillEl) fillEl.style.width = `${pct}%`;
   const fileEl = document.getElementById("scan-progress-file");
-  if (fileEl) fileEl.textContent = `İşlenen: ${p.currentFile}`;
+  if (fileEl) fileEl.textContent = tr.scanProcessingFile(p.currentFile);
 }
 
 /** DOM kararlılığı: queue-progress sırasında yalnızca ilerleme elemanlarını günceller */
 export function updateQueueProgressDom() {
   const p = state.queueProgress;
   if (!p) return;
+  const tr = t();
   const pct = p.total > 0 ? Math.round((p.index / p.total) * 100) : 0;
 
   const statsEl = document.getElementById("queue-progress-stats");
   if (statsEl) {
-    statsEl.innerHTML = `<strong>${p.index}</strong> / ${p.total} dosya · Dönüştürülen: <strong>${p.convertedCount}</strong> · Atlanan: <strong>${p.skippedCount}</strong> · Hata: <strong>${p.failedCount}</strong> · Kazanç: <strong>${formatBytes(p.totalSavedBytes)}</strong>`;
+    statsEl.innerHTML = tr.queueProgressStats(
+      p.index,
+      p.total,
+      p.convertedCount,
+      p.skippedCount,
+      p.failedCount,
+      formatBytes(p.totalSavedBytes)
+    );
   }
   const pctEl = document.getElementById("queue-progress-pct");
-  if (pctEl) pctEl.textContent = p.paused ? `Duraklatıldı (%${pct})` : `%${pct}`;
+  if (pctEl) pctEl.textContent = p.paused ? tr.queuePausedPct(pct) : tr.percent(pct);
   const fillEl = document.getElementById("queue-progress-fill");
   if (fillEl) fillEl.style.width = `${pct}%`;
   const fileEl = document.getElementById("queue-progress-file");
   if (fileEl) {
     fileEl.textContent = p.paused
-      ? "Kuyruk duraklatıldı — devam etmek için 'Devam Et' butonuna tıklayın."
-      : `Dönüştürülüyor: ${p.currentFile}`;
+      ? tr.queuePausedHint
+      : tr.queueConvertingFile(p.currentFile);
   }
   const pillEl = document.getElementById("sidebar-queue-pill");
   if (pillEl) pillEl.textContent = `${p.index}/${p.total}`;
@@ -142,6 +154,17 @@ function bindEvents() {
     state.activeView = "folder";
     state.rightDrawer = state.rightDrawer === "options" ? "none" : "options";
     render();
+  });
+
+  // Dil seçici (Settings)
+  document.querySelectorAll<HTMLButtonElement>("[data-lang-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.langChoice as LanguageMode | undefined;
+      if (mode) {
+        applyLanguage(mode);
+        render();
+      }
+    });
   });
 
   // Tema seçici (Settings)

@@ -1,3 +1,5 @@
+import { getActiveLocale, t } from "./i18n";
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB", "TB"];
@@ -11,8 +13,8 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatUnixTime(secs: number | null): string {
-  if (!secs) return "Bilinmiyor";
-  return new Date(secs * 1000).toLocaleString("tr-TR");
+  if (!secs) return t().unknown;
+  return new Date(secs * 1000).toLocaleString(getActiveLocale());
 }
 
 export function formatBitrate(bps: number | null): string {
@@ -34,7 +36,7 @@ export function getRelativeFolder(fullPath: string, rootFolder: string): string 
   if (fullPath.startsWith(normalizedRoot)) {
     const rest = fullPath.slice(normalizedRoot.length).replace(/^[\\/]+/, "");
     const idx = Math.max(rest.lastIndexOf("\\"), rest.lastIndexOf("/"));
-    return idx > 0 ? rest.slice(0, idx) : "(kök klasör)";
+    return idx > 0 ? rest.slice(0, idx) : t().rootFolder;
   }
   return fullPath;
 }

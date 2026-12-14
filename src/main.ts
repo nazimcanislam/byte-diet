@@ -11,7 +11,8 @@ import {
   runFolderScan,
   runSingleAnalysis,
 } from "./api";
-import { applyTheme, getEngineHealth, getFilteredSortedItems, state } from "./state";
+import { t } from "./i18n";
+import { applyLanguage, applyTheme, getEngineHealth, getFilteredSortedItems, state } from "./state";
 import type { QueueProgressEvent, ScanProgressEvent, ScanStartedEvent } from "./types";
 import { render, updateQueueProgressDom, updateScanProgressDom } from "./ui/render";
 
@@ -77,7 +78,7 @@ async function setupTauriListeners() {
       state.scanProgress = {
         processed: 0,
         total: event.payload.totalFiles,
-        currentFile: "Analiz başlıyor...",
+        currentFile: t().scanStartingAnalysis,
         bloatedCount: 0,
       };
       updateScanProgressDom();
@@ -129,6 +130,7 @@ async function setupTauriListeners() {
 }
 
 async function init() {
+  applyLanguage(state.languageMode);
   applyTheme(state.themeMode);
   render();
   setupKeyboardShortcuts();

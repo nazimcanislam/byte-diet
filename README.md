@@ -80,6 +80,7 @@ Your memories come first. These guarantees are enforced in code:
 - 📂 **Clean `output/` Structure:** Preserve your exact subfolder hierarchy (`output/Family/2022/...`) or flatten everything into one folder with collision protection. Optionally mirror skipped/unconverted files into `output/` so it becomes a complete drop-in copy of your archive.
 - ⏯️ **Pausable & Cancellable Queue:** Pause, resume, or cancel large batch scans and conversions at any time without freezing the UI.
 - 🌗 **Native Desktop App Shell:** Built with Tauri v2 + Rust, supporting System, Light, and Dark themes plus keyboard shortcuts (`Ctrl+O`, `Ctrl+F`, `Esc`, `↑/↓`).
+- 🌍 **Bilingual Interface (English & Turkish):** Follows your operating system language by default and lets you switch anytime between **System**, **English**, and **Türkçe** in Settings.
 
 ---
 
@@ -146,20 +147,25 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 # Create a production bundle
 bun run tauri build
+
+# Run or build the Astro landing page (docs/)
+cd docs && bun install && bun run dev
+cd docs && bun run build
 ```
 
 ---
 
 ## 🚀 Release Checklist (Version Bump)
 
-When publishing a new version (e.g., `v0.1.1`), update the version string in all **4** places below:
+When publishing a new version (e.g., `v0.2.0`), update the version string in all **5** places below:
 
 1. `package.json` (`"version"`)
 2. `src-tauri/tauri.conf.json` (`"version"` — also read by GitHub Actions release workflow)
 3. `src-tauri/Cargo.toml` (`version`)
-4. `docs/index.html` (`#header-version` fallback badge)
+4. `docs/package.json` (`"version"`)
+5. `docs/src/components/LandingPage.astro` (`#header-version` fallback badge)
 
-Then commit, tag, and push to trigger `.github/workflows/release.yml`:
+Then commit, tag, and push to trigger `.github/workflows/release.yml` (changes inside `docs/` also automatically deploy the Astro website via `.github/workflows/deploy-docs.yml`):
 ```bash
 git commit -am "chore: release vX.Y.Z"
 git tag vX.Y.Z

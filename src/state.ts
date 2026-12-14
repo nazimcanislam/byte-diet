@@ -1,3 +1,12 @@
+import {
+  getActiveLocale,
+  loadSavedLanguage,
+  resolveLanguage,
+  saveLanguageMode,
+  setActiveResolvedLanguage,
+  t,
+  type LanguageMode,
+} from "./i18n";
 import type {
   AppPlatform,
   ConversionQueueSummary,
@@ -7,6 +16,8 @@ import type {
   QueueProgressEvent,
   TargetOption,
 } from "./types";
+
+export type { LanguageMode };
 
 export function getCurrentPlatform(): AppPlatform {
   const reported = state.ffmpegReport?.platform;
@@ -108,6 +119,7 @@ export const state = {
   activeView: "folder" as ActiveView,
   rightDrawer: "none" as RightDrawer,
   themeMode: loadSavedTheme(),
+  languageMode: loadSavedLanguage(),
   isDragging: false,
 
   // Motor & Sistem
@@ -156,6 +168,12 @@ export const state = {
   singleError: null as string | null,
 };
 
+export function applyLanguage(mode: LanguageMode) {
+  state.languageMode = mode;
+  saveLanguageMode(mode);
+  setActiveResolvedLanguage(resolveLanguage(mode));
+}
+
 export function applyTheme(mode: ThemeMode) {
   state.themeMode = mode;
   const root = document.documentElement;
@@ -196,13 +214,14 @@ export function getGpuVendorGroups(): Array<{ vendor: string; encoders: string[]
 
 export function getFilteredSortedItems(): MediaAnalysisReport[] {
   if (!state.scanReport) return [];
-  const q = state.searchQuery.trim().toLocaleLowerCase("tr-TR");
+  const locale = getActiveLocale();
+  const q = state.searchQuery.trim().toLocaleLowerCase(locale);
   const filtered = state.scanReport.items.filter((item) => {
     if (state.filterKind === "bloated" && !item.isBloated) return false;
     if (state.filterKind === "efficient" && item.isBloated) return false;
     if (state.filterKind === "video" && item.kind !== "video") return false;
     if (state.filterKind === "photo" && item.kind !== "photo") return false;
-    if (q && !item.fileName.toLocaleLowerCase("tr-TR").includes(q)) return false;
+    if (q && !item.fileName.toLocaleLowerCase(locale).includes(q)) return false;
     return true;
   });
 
@@ -220,7 +239,7 @@ export function getFilteredSortedItems(): MediaAnalysisReport[] {
       const valB = b.bpp ?? b.bytesPerPixel ?? 0;
       return valB - valA;
     }
-    return a.fileName.localeCompare(b.fileName, "tr-TR");
+    return a.fileName.localeCompare(b.fileName, locale);
   });
 
   return filtered;
@@ -273,6 +292,7 @@ export function applyBulkTarget(kind: "video" | "photo", mode: string) {
 }
 
 export function getEngineHealth() {
+  const tr = t();
   if (state.isCheckingFfmpeg && !state.ffmpegReport) {
     return {
       level: "loading" as const,
@@ -282,8 +302,8 @@ export function getEngineHealth() {
       allReady: false,
       hasHeicWarning: false,
       gpuCount: 0,
-      label: "Motorlar kontrol ediliyor...",
-      sub: "FFmpeg, ImageMagick ve GPU",
+      label: tr.engineChecking,
+      sub: tr.engineCheckingSub,
     };
   }
 
@@ -306,8 +326,8 @@ export function getEngineHealth() {
       allReady,
       hasHeicWarning,
       gpuCount,
-      label: `Eksik: ${missing.join(", ")}`,
-      sub: "Yol ayarlarını kontrol edin",
+      label: tr.engineMissing(missing.join(", ")),
+      sub: tr.engineMissingSub,
     };
   }
 
@@ -320,8 +340,8 @@ export function getEngineHealth() {
       allReady,
       hasHeicWarning,
       gpuCount,
-      label: "Motorlar Hazır (HEIC Uyarısı)",
-      sub: gpuCount > 0 ? `${gpuCount} GPU kodlayıcı aktif` : "CPU kodlama modu",
+      label: tr.engineReadyHeicWarn,
+      sub: gpuCount > 0 ? tr.engineGpuActive(gpuCount) : tr.engineCpuMode,
     };
   }
 
@@ -333,7 +353,7 @@ export function getEngineHealth() {
     allReady,
     hasHeicWarning,
     gpuCount,
-    label: "Tüm Motorlar Hazır",
-    sub: gpuCount > 0 ? `${gpuCount} GPU kodlayıcı aktif` : "CPU kodlama modu",
+    label: tr.engineAllReady,
+    sub: gpuCount > 0 ? tr.engineGpuActive(gpuCount) : tr.engineCpuMode,
   };
 }

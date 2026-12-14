@@ -1,9 +1,11 @@
 import { escapeHtml, formatBytes } from "../format";
+import { localizeDiagnosis, t } from "../i18n";
 import { icons } from "../icons";
 import { getEngineHealth, state } from "../state";
 import { renderMediaDetailSections } from "./inspectorDrawer";
 
 export function renderSingleView(): string {
+  const tr = t();
   const ready = getEngineHealth().anyReady;
   const r = state.singleReport;
 
@@ -16,6 +18,7 @@ export function renderSingleView(): string {
       </div>
     `;
   } else if (r) {
+    const diag = localizeDiagnosis(r);
     bodyHtml = `
       <div class="panel">
         <div class="panel-header">
@@ -23,24 +26,24 @@ export function renderSingleView(): string {
             ${r.kind === "video" ? icons.film(15) : icons.image(15)}
             <span class="mono selectable">${escapeHtml(r.fileName)}</span>
           </h3>
-          <span class="badge ${r.isBloated ? "warn" : "ok"}">${escapeHtml(r.diagnosisLabel)}</span>
+          <span class="badge ${r.isBloated ? "warn" : "ok"}">${escapeHtml(diag.label)}</span>
         </div>
 
         <div class="kpi-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
           <div class="kpi-cell">
-            <span class="kpi-label">Mevcut Boyut</span>
+            <span class="kpi-label">${escapeHtml(tr.currentSize)}</span>
             <span class="kpi-value">${formatBytes(r.sizeBytes)}</span>
-            <span class="kpi-sub">${r.kind === "video" ? "Video" : "Fotoğraf"} (.${escapeHtml(r.extension)})</span>
+            <span class="kpi-sub">${r.kind === "video" ? tr.kindVideo : tr.kindPhoto} (.${escapeHtml(r.extension)})</span>
           </div>
           <div class="kpi-cell">
-            <span class="kpi-label">Tahmini Yeni Boyut</span>
+            <span class="kpi-label">${escapeHtml(tr.estNewSize)}</span>
             <span class="kpi-value">${formatBytes(r.estimatedNewBytes)}</span>
-            <span class="kpi-sub">Önerilen hedef: ${escapeHtml(r.defaultTarget)}</span>
+            <span class="kpi-sub">${escapeHtml(tr.recommendedTarget(r.defaultTarget))}</span>
           </div>
           <div class="kpi-cell highlight">
-            <span class="kpi-label">Tahmini Kazanç</span>
+            <span class="kpi-label">${escapeHtml(tr.estSavingsLabel)}</span>
             <span class="kpi-value">${formatBytes(r.estimatedSavingsBytes)}</span>
-            <span class="kpi-sub num">%${r.estimatedSavingsPercent.toFixed(1)} tasarruf</span>
+            <span class="kpi-sub num">${escapeHtml(tr.savingsPctSub(r.estimatedSavingsPercent.toFixed(1)))}</span>
           </div>
         </div>
 
@@ -54,15 +57,12 @@ export function renderSingleView(): string {
       <div class="empty-canvas">
         <div class="empty-card">
           <div class="empty-icon">${icons.fileSearch(24)}</div>
-          <h2>Tekil Medya Dosyası Analizi</h2>
-          <p>
-            Bir video veya fotoğraf seçin ya da pencereye sürükleyin; BPP, piksel yoğunluğu,
-            bit hızı ve EXIF etiketlerini salt okunur inceleyin.
-          </p>
+          <h2>${escapeHtml(tr.emptySingleTitle)}</h2>
+          <p>${escapeHtml(tr.emptySingleDesc)}</p>
           <div class="empty-actions">
             <button id="btn-empty-pick-single" class="btn btn-primary" type="button" ${!ready || state.isAnalyzingSingle ? "disabled" : ""}>
               ${icons.fileSearch(15)}
-              <span>Dosya Seç</span>
+              <span>${escapeHtml(tr.pickFile)}</span>
             </button>
           </div>
         </div>
@@ -77,15 +77,15 @@ export function renderSingleView(): string {
           id="input-media-path"
           class="input path-input mono"
           type="text"
-          placeholder="Analiz edilecek video veya fotoğraf yolu..."
+          placeholder="${escapeHtml(tr.singlePathPlaceholder)}"
           value="${escapeHtml(state.selectedFilePath)}"
         />
         <button id="btn-pick-media" class="btn" type="button" ${!ready || state.isAnalyzingSingle ? "disabled" : ""}>
           ${icons.fileSearch(14)}
-          <span>Dosya Seç</span>
+          <span>${escapeHtml(tr.pickFile)}</span>
         </button>
         <button id="btn-analyze" class="btn btn-primary" type="button" ${!ready || state.isAnalyzingSingle ? "disabled" : ""}>
-          <span>${state.isAnalyzingSingle ? "Analiz Ediliyor..." : "Analiz Et"}</span>
+          <span>${escapeHtml(state.isAnalyzingSingle ? tr.analyzing : tr.analyze)}</span>
         </button>
       </div>
     </header>

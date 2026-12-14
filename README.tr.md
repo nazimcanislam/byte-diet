@@ -6,12 +6,12 @@
 
 *Disk alanı dolduğu için anılarını silme — önce denetle, sonra güvenle küçült.*
 
-[![Web Sitesi](https://img.shields.io/badge/🌐_Web_Sitesi-Canlı-2563eb?style=flat-square)](https://nazimcanislam.github.io/byte-diet/)
+[![Web Sitesi](https://img.shields.io/badge/🌐_Web_Sitesi-Canlı-2563eb?style=flat-square)](https://nazimcanislam.github.io/byte-diet/tr/)
 [![Sürümler](https://img.shields.io/github/v/release/nazimcanislam/byte-diet?style=flat-square&color=10b981&label=📦%20Sürüm)](https://github.com/nazimcanislam/byte-diet/releases/latest)
 [![Lisans: MIT](https://img.shields.io/badge/📄_Lisans-MIT-6b7280?style=flat-square)](./LICENSE)
 [![Tauri v2](https://img.shields.io/badge/🦀_Tauri_v2-Rust_+_TS-f59e0b?style=flat-square)](https://tauri.app/)
 
-**[🇬🇧 English](./README.md)** | **🇹🇷 Türkçe** | **[🌐 Tanıtım Sayfası](https://nazimcanislam.github.io/byte-diet/)** | **[📋 Proje Kuralları (`GEMINI.md`)](./GEMINI.md)**
+**[🇬🇧 English](./README.md)** | **🇹🇷 Türkçe** | **[🌐 Tanıtım Sayfası](https://nazimcanislam.github.io/byte-diet/tr/)** | **[📋 Proje Kuralları (`GEMINI.md`)](./GEMINI.md)**
 
 </div>
 
@@ -80,13 +80,14 @@ Anılarınızı korumak birincil önceliktir ve şu kurallar kod düzeyinde zoru
 - 📂 **Düzenli `output/` Klasör Yapısı:** Alt klasör hiyerarşisini birebir koruyabilir (`output/Aile/2022/...`) veya her şeyi tek klasörde çakışma korumalı toplayabilirsiniz. Dönüştürülmeyen/atlanan dosyaları da `output/` içine kopyalama seçeneğiyle kaynak klasörün eksiksiz bir yansımasını elde edersiniz.
 - ⏯️ **Duraklatılabilir & İptal Edilebilir Kuyruk:** Büyük arşiv taramalarını ve dönüştürme kuyruğunu arayüzü kilitlemeden istediğiniz an duraklatabilir, devam ettirebilir veya iptal edebilirsiniz.
 - 🌗 **Yerel Masaüstü Arayüzü:** Tauri v2 + Rust ile hafif masaüstü kabuğu, Sistem / Açık / Koyu tema desteği ve klavye kısayolları (`Ctrl+O`, `Ctrl+F`, `Esc`, `↑/↓`).
+- 🌍 **Çift Dilli Arayüz (İngilizce & Türkçe):** Varsayılan olarak işletim sisteminizin dilini takip eder; Ayarlar'dan istediğiniz zaman **Sistem**, **English** veya **Türkçe** seçebilirsiniz.
 
 ---
 
 ## 📦 Kurulum ve Gereksinimler
 
 ### 1. ByteDiet'i İndirin
-**Windows**, **macOS** veya **Linux** için güncel kurulum dosyasını [**GitHub Releases**](https://github.com/nazimcanislam/byte-diet/releases/latest) veya [**Tanıtım Sayfası**](https://nazimcanislam.github.io/byte-diet/#download) üzerinden indirebilirsiniz.
+**Windows**, **macOS** veya **Linux** için güncel kurulum dosyasını [**GitHub Releases**](https://github.com/nazimcanislam/byte-diet/releases/latest) veya [**Tanıtım Sayfası**](https://nazimcanislam.github.io/byte-diet/tr/#download) üzerinden indirebilirsiniz.
 
 > [!NOTE]
 > **İmzasız Uygulama Notu:** ByteDiet ücretli bir Apple/Microsoft kod imzalama sertifikası olmayan bağımsız bir açık kaynak projesidir:
@@ -146,20 +147,25 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 # Kurulum paketini derle
 bun run tauri build
+
+# Astro tanıtım sitesini (docs/) geliştirme modunda çalıştır veya derle
+cd docs && bun install && bun run dev
+cd docs && bun run build
 ```
 
 ---
 
 ## 🚀 Sürüm Yayınlama Kontrol Listesi
 
-Yeni bir sürüm yayınlarken (ör. `v0.1.1`) sürüm numarasını aşağıdaki **4** dosyada güncelleyin:
+Yeni bir sürüm yayınlarken (ör. `v0.2.0`) sürüm numarasını aşağıdaki **5** dosyada güncelleyin:
 
 1. `package.json` (`"version"`)
 2. `src-tauri/tauri.conf.json` (`"version"` — GitHub Actions sürüm iş akışı da bunu okur)
 3. `src-tauri/Cargo.toml` (`version`)
-4. `docs/index.html` (`#header-version` yedek sürüm rozeti)
+4. `docs/package.json` (`"version"`)
+5. `docs/src/components/LandingPage.astro` (`#header-version` yedek sürüm rozeti)
 
-Ardından commit'leyip etiket oluşturarak `.github/workflows/release.yml` iş akışını tetikleyin:
+Ardından commit'leyip etiket oluşturarak `.github/workflows/release.yml` iş akışını tetikleyin (`docs/` içindeki değişiklikler ayrıca `.github/workflows/deploy-docs.yml` ile Astro sitesini GitHub Pages'e otomatik yayınlar):
 ```bash
 git commit -am "chore: release vX.Y.Z"
 git tag vX.Y.Z
@@ -191,6 +197,6 @@ ByteDiet açıkça ve şeffaf biçimde **vibe coded** bir projedir!
 
 <div align="center">
 
-**[🇬🇧 English](./README.md)** | **🇹🇷 Türkçe** | **[🌐 Tanıtım Sayfası](https://nazimcanislam.github.io/byte-diet/)** | **[📦 Sürümler](https://github.com/nazimcanislam/byte-diet/releases/latest)**
+**[🇬🇧 English](./README.md)** | **🇹🇷 Türkçe** | **[🌐 Tanıtım Sayfası](https://nazimcanislam.github.io/byte-diet/tr/)** | **[📦 Sürümler](https://github.com/nazimcanislam/byte-diet/releases/latest)**
 
 </div>
